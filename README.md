@@ -1,30 +1,86 @@
 # ai-dev-server
 
-局域网 AI 大模型 API 服务器 — 基于 llama.cpp 的统一 LLM 推理服务。
+企业级局域网 LLM 服务平台 — 基于 llama.cpp 的统一 AI 推理服务。
 
 ## 版本
 
-1.0.0
+1.9.0
 
-## 项目用途
+## 架构
 
-为整个局域网提供统一的 OpenAI 兼容 API，后端使用 llama.cpp 加载 GGUF 量化模型进行推理。项目化、可维护、可扩展。
+```
+  浏览器 / 客户端
+       │
+  ┌────┴──────────────────────────────────────────┐
+  │  Web Control Plane :8088 (FastAPI)            │
+  │  Dashboard │ Models │ Agents │ Logs │ Security│
+  │  RBAC: admin / developer / viewer             │
+  └────┬──────────────────────┬───────────────────┘
+       │                      │
+  ┌────┴────────┐    ┌────────┴──────────┐
+  │ LiteLLM     │    │ llama-server      │
+  │ :4000       │    │ :8080 (CUDA)      │
+  │ OpenAI+     │    │ Qwen3-Coder 30B   │
+  │ Anthropic   │    │ A3B IQ4_XS 15.4G  │
+  └────┬────────┘    └────────┬──────────┘
+       │                      │
+  ┌────┴──────────────────────┴───────────────────┐
+  │  MCP Servers: filesystem git sqlite fetch     │
+  │  Agent Runtime: 3 roles (coder/analyst/reviewer)│
+  │  Production: metrics | audit | benchmarks     │
+  └───────────────────────────────────────────────┘
+```
+
+## 核心能力
+
+| 层 | 功能 | 版本状态 |
+|---|------|---------|
+| **推理层** | llama.cpp CUDA + GGUF 模型管理 + 多模型切换 | ✅ |
+| **网关层** | LiteLLM Gateway (OpenAI + Anthropic API) + 客户端 Key | ✅ |
+| **工具层** | MCP Servers (filesystem/git/sqlite/fetch) 生命周期管理 | ✅ |
+| **Agent 层** | 3 角色 (coder/analyst/reviewer) + CLAUDE.md 生成 | ✅ |
+| **Web 层** | FastAPI Control Plane + 5 页面 + WebSocket 实时监控 | ✅ |
+| **安全层** | RBAC (3 角色) + 审计日志 + API Key 管理 | ✅ |
+| **运维层** | 依赖检查 + 性能基准 + 备份恢复 + 监控面板 | ✅ |
+| **生产层** | systemd 服务 + 日志轮转 + metrics + statistics | ✅ |
+
+## 端口
+
+| 端口 | 服务 | 用途 |
+|------|------|------|
+| 8080 | llama-server | 内部推理（仅 localhost） |
+| 4000 | LiteLLM Gateway | 统一 API（OpenAI + Anthropic） |
+| 8088 | Web Control Plane | Web 管理面板 + REST API |
 
 ## 目录结构
 
 ```
 /opt/ai-dev-server/
-├── backups/          # 备份存档
-├── bin/              # 公共函数库 (common.sh)
-├── config/           # 配置文件 (server.conf)
-├── docs/             # 文档
-├── logs/             # 运行日志
-├── models/           # GGUF 模型文件
-├── runtime/          # PID 文件等运行时数据
-├── scripts/          # 管理脚本
-├── services/         # systemd 服务文件
-├── VERSION           # 版本号
-└── README.md         # 本文件
+├── bin/common.sh              # 公共函数库（821行）
+├── config/                    # 7个 YAML 配置文件
+│   ├── server.conf            # 服务器主配置
+│   ├── models.yaml            # 模型注册表
+│   ├── litellm.yaml           # LiteLLM 网关配置
+│   ├── mcp.yaml               # MCP Server 注册
+│   ├── mcp-permission.yaml    # MCP 权限控制
+│   ├── agent.yaml             # Agent 角色定义
+│   ├── auth.yaml              # 用户认证（敏感）
+│   ├── api-keys.yaml          # API Key（敏感）
+│   └── web.yaml               # Web 配置
+├── docs/                      # 架构文档
+├── memory/                    # 持久化知识库
+├── runtime/                   # 运行时数据
+│   ├── audit/                 # 审计日志 (JSONL)
+│   ├── statistics/            # 统计计数器
+│   ├── benchmarks/            # 性能历史
+│   └── metrics.json           # GPU 指标
+├── scripts/                   # 30 个管理脚本
+├── services/                  # 3 个 systemd 服务
+├── templates/                 # Claude Code 项目模板
+├── web/                       # Web Control Plane
+│   ├── app.py                 # FastAPI 应用
+│   └── templates/             # 5 个 HTML 页面
+└── VERSION
 ```
 
 ## 快速开始
@@ -35,103 +91,80 @@
 - NVIDIA GPU + Driver (595+)
 - CUDA Toolkit 13.2
 - llama.cpp (CUDA 编译)
+- Python 3.12 + FastAPI
+- Node.js + npm (MCP 运行时)
+- uv / uvx (MCP 运行时)
 
-### 启动
+### 安装
 
 ```bash
-sudo /opt/ai-dev-server/scripts/start.sh
+# 一键环境检查
+/opt/ai-dev-server/scripts/check-deps.sh
+
+# 安装 MCP 运行时
+/opt/ai-dev-server/scripts/mcp-install.sh --all
 ```
 
-### 停止
+### 服务管理
 
 ```bash
-sudo /opt/ai-dev-server/scripts/stop.sh
-```
+# 启动核心服务
+/opt/ai-dev-server/scripts/start.sh          # llama-server
+/opt/ai-dev-server/scripts/gateway-start.sh  # LiteLLM
+/opt/ai-dev-server/scripts/web-start.sh      # Web Control Plane
+/opt/ai-dev-server/scripts/mcp-start.sh      # MCP Servers
 
-### 重启
-
-```bash
-sudo /opt/ai-dev-server/scripts/restart.sh
-```
-
-### 查看状态
-
-```bash
+# 查看状态
 /opt/ai-dev-server/scripts/status.sh
+/opt/ai-dev-server/scripts/dashboard.sh
 ```
 
-### 切换模型
+### Web 控制台
+
+```
+http://<服务器IP>:8088
+```
+
+默认账户（见 `config/auth.yaml`）：
+- admin（全部权限）
+- developer（开发权限）
+- viewer（只读）
+
+### API 地址
+
+| 端点 | 地址 |
+|------|------|
+| LiteLLM (推荐) | `http://192.168.2.166:4000/v1` |
+| llama-server | `http://192.168.2.166:8080/v1` |
+| Web REST API | `http://192.168.2.166:8088/api/status` |
+
+### 客户端配置
 
 ```bash
-/opt/ai-dev-server/scripts/switch-model.sh              # 列出所有模型
-/opt/ai-dev-server/scripts/switch-model.sh model.gguf   # 切换到指定模型
+# Claude Code
+export ANTHROPIC_BASE_URL=http://192.168.2.166:4000/v1
+export ANTHROPIC_API_KEY=<your-api-key>
+
+# Continue / Cursor / Cherry Studio
+# API Base: http://192.168.2.166:4000/v1
+# API Key: see config/api-keys.yaml
+# Model: claude-sonnet
 ```
 
-### 下载模型
+## 管理脚本速查
 
-```bash
-# 从 HuggingFace 下载
-/opt/ai-dev-server/scripts/download-model.sh repo/name filename.gguf
+| 类别 | 脚本 | 功能 |
+|------|------|------|
+| 核心 | `start.sh` `stop.sh` `restart.sh` | llama-server 生命周期 |
+| 网关 | `gateway-start/stop/status/test.sh` | LiteLLM 管理 |
+| Web | `web-start/stop/status.sh` | Web Control Plane |
+| MCP | `mcp-start/stop/status/list/install/test.sh` | MCP 管理 |
+| 模型 | `switch-model.sh` `download-model.sh` `model-info.sh` | 模型管理 |
+| 监控 | `status.sh` `dashboard.sh` `check-deps.sh` | 系统状态 |
+| 测试 | `agent-test.sh` `benchmark.sh` | 质量保证 |
+| 运维 | `backup.sh` `restore.sh` | 备份恢复 |
+| AI项目 | `create-ai-project.sh` `claude-config.sh` | 项目生成 |
 
-# 从直链下载
-/opt/ai-dev-server/scripts/download-model.sh https://example.com/model.gguf
-```
+## GitHub
 
-### 性能测试
-
-```bash
-/opt/ai-dev-server/scripts/benchmark.sh
-```
-
-### 备份与恢复
-
-```bash
-# 备份配置
-/opt/ai-dev-server/scripts/backup.sh
-
-# 完整备份（含模型）
-/opt/ai-dev-server/scripts/backup.sh --full
-
-# 查看可用备份
-/opt/ai-dev-server/scripts/restore.sh
-
-# 恢复最新备份
-/opt/ai-dev-server/scripts/restore.sh --latest
-```
-
-## API 地址
-
-```
-http://<服务器IP>:8080/v1
-```
-
-## 配置文件
-
-编辑 `/opt/ai-dev-server/config/server.conf` 修改端口、上下文长度等参数。
-
-## systemd 管理（可选）
-
-```bash
-# 安装服务
-sudo cp /opt/ai-dev-server/services/ai-dev-server.service /etc/systemd/system/
-sudo systemctl daemon-reload
-
-# 启用开机自启
-sudo systemctl enable ai-dev-server
-
-# 启动/停止/状态
-sudo systemctl start ai-dev-server
-sudo systemctl stop ai-dev-server
-sudo systemctl status ai-dev-server
-```
-
-## 后续规划
-
-- [ ] LiteLLM 集成 — 统一多模型接入和代理
-- [ ] MCP 支持 — Model Context Protocol
-- [ ] Nginx 反向代理 — 生产级 HTTP 服务
-- [ ] 多模型管理 — 同时运行多个模型
-- [ ] Web UI — Open WebUI 集成
-- [ ] 自动升级 — 更新 llama.cpp 和驱动
-- [ ] 监控告警 — Prometheus + Grafana
-- [ ] 访问控制 — API Key 认证
+https://github.com/weiquanggg/ai-dev-server
