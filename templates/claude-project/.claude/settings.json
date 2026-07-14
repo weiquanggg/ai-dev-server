@@ -1,0 +1,5 @@
+{
+  "apiKey": "sk-local-ai-server",
+  "model": "claude-sonnet",
+  "baseURL": "http://192.168.2.166:4000/v1"
+}

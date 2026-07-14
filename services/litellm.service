@@ -1,0 +1,63 @@
+# =============================================================================
+# litellm.service - LiteLLM Proxy Gateway (systemd)
+# =============================================================================
+# Description:
+#   Manages the LiteLLM proxy gateway that provides OpenAI/Anthropic compatible
+#   API. Depends on ai-dev-server.service (llama-server) being started first.
+#
+# Installation:
+#   sudo cp /opt/ai-dev-server/services/litellm.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable litellm
+#   sudo systemctl start litellm
+#
+# Note: Not enabled by default. Enable manually when ready.
+# =============================================================================
+
+[Unit]
+Description=ai-dev-server - LiteLLM API Gateway
+Documentation=https://docs.litellm.ai
+After=network-online.target ai-dev-server.service
+Wants=network-online.target ai-dev-server.service
+Requires=ai-dev-server.service
+
+[Service]
+Type=simple
+User=weiquan
+Group=weiquan
+
+# Environment
+Environment=PROJECT_ROOT=/opt/ai-dev-server
+Environment=PATH=/home/weiquan/.local/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Working directory
+WorkingDirectory=/opt/ai-dev-server
+
+# Start LiteLLM proxy
+ExecStart=/home/weiquan/.local/bin/litellm \
+    --config /opt/ai-dev-server/config/litellm.yaml \
+    --host 0.0.0.0 \
+    --port 4000
+
+# Stop gracefully
+ExecStop=/opt/ai-dev-server/scripts/gateway-stop.sh --force
+
+# ── Enterprise restart policy ──
+Restart=always
+RestartSec=5
+
+# ── Resource limits ──
+LimitNOFILE=65535
+LimitNPROC=4096
+
+# ── Timeouts ──
+TimeoutStartSec=60
+TimeoutStopSec=15
+
+# ── Logging ──
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=litellm
+
+[Install]
+WantedBy=multi-user.target

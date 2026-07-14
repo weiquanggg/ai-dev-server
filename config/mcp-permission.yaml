@@ -1,0 +1,73 @@
+# =============================================================================
+# ai-dev-server - MCP Permission Configuration
+# =============================================================================
+# Controls which paths and resources each MCP server can access.
+# This is a centralized permission policy — actual enforcement depends on
+# the MCP server implementation. Some servers (like filesystem) use this
+# config directly; others are configured via their args in mcp.yaml.
+# =============================================================================
+
+permissions:
+  filesystem:
+    # Restrict filesystem MCP to these paths only.
+    # The server will NOT be able to access anything outside these directories.
+    # Each path must be absolute.
+    allowed_paths:
+      - "/home/weiquan/projects"
+      - "/opt/ai-dev-server"
+      - "/tmp/ai-dev-server"
+
+    # Explicitly deny even if within an allowed_path above
+    denied_patterns:
+      - "*.env"
+      - "*.key"
+      - "*.pem"
+      - "**/.git/objects/**"
+      - "**/node_modules/**"
+      - "**/__pycache__/**"
+
+    # Allow write operations (false = read-only)
+    allow_write: true
+
+    # Max file size to read (bytes)
+    max_file_size: 10485760
+
+  git:
+    # Limit git operations to these repos
+    allowed_repos:
+      - "/home/weiquan/projects"
+
+    allow_force_push: false
+    allow_amend: false
+
+  sqlite:
+    # Limit SQLite to these database files
+    allowed_databases:
+      - "/opt/ai-dev-server/mcp/sqlite.db"
+
+    allow_destructive_queries: false
+
+  fetch:
+    # Limit HTTP fetch to these domains
+    allowed_domains:
+      - "github.com"
+      - "huggingface.co"
+      - "pypi.org"
+      - "docs.python.org"
+      - "*.wikipedia.org"
+
+    # Block these domains even if allowed above
+    blocked_domains:
+      - "localhost"
+      - "127.0.0.1"
+      - "192.168.*"
+      - "10.*"
+      - "172.16.*"
+
+    max_response_size: 5242880  # 5MB
+    timeout_seconds: 30
+
+  playwright:
+    allowed_domains: []
+    headless: true
+    timeout_seconds: 60

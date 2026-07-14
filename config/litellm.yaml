@@ -1,0 +1,61 @@
+# =============================================================================
+# ai-dev-server - LiteLLM Gateway Configuration
+# =============================================================================
+# LiteLLM provides a unified OpenAI/Anthropic-compatible API gateway
+# that proxies requests to the local llama-server backend.
+#
+# Full docs: https://docs.litellm.ai/docs/proxy/configs
+# =============================================================================
+
+general_settings:
+  master_key: sk-local-ai-server
+  disable_master_key_return: true
+  allow_requests_without_trace_id: true
+
+model_list:
+  # ---------------------------------------------------------------
+  # All models point to the local llama-server at 127.0.0.1:8080
+  # Edit the "model" field in litellm_params to match your GGUF model.
+  # ---------------------------------------------------------------
+
+  - model_name: claude-sonnet
+    litellm_params:
+      model: openai/gpt-3.5-turbo
+      api_base: http://127.0.0.1:8080/v1
+      api_key: not-needed
+    model_info:
+      mode: chat
+      max_tokens: 32768
+      description: "Claude Sonnet (via Qwen3-Coder 30B)"
+
+  - model_name: claude-opus
+    litellm_params:
+      model: openai/gpt-3.5-turbo
+      api_base: http://127.0.0.1:8080/v1
+      api_key: not-needed
+    model_info:
+      mode: chat
+      max_tokens: 32768
+      description: "Claude Opus (via Qwen3-Coder 30B)"
+
+  - model_name: qwen-coder
+    litellm_params:
+      model: openai/gpt-3.5-turbo
+      api_base: http://127.0.0.1:8080/v1
+      api_key: not-needed
+    model_info:
+      mode: chat
+      max_tokens: 32768
+      description: "Qwen3-Coder 30B A3B"
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  disable_auth_on_health_check_endpoint: false
+  allow_public_health_check: true
+
+router_settings:
+  num_retries: 2
+  timeout: 300
+  allowed_fails: 3
+  cooldown_time: 30

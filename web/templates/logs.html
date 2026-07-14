@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>Logs - ai-dev-server</title>
+<style>:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#e2e8f0;--dim:#94a3b8;--accent:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:200px;background:var(--panel);border-right:1px solid var(--border);padding:1rem;position:fixed;top:0;left:0;bottom:0}
+nav h2{color:var(--accent);margin-bottom:1rem}nav a{color:var(--dim);text-decoration:none;display:block;padding:.5rem;border-radius:6px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--border);color:var(--text)}
+main{margin-left:200px;flex:1;padding:1.5rem}
+.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.tab{padding:.5rem 1rem;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel);color:var(--dim);font-size:.85rem}
+.tab.active{background:var(--accent);color:#fff}
+.log-container{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem;max-height:70vh;overflow-y:auto;font-family:monospace;font-size:.75rem}
+.log-line{padding:.15rem 0;border-bottom:1px solid #1e293b}
+</style></head><body>
+<nav><h2>⚡ ai-dev-server</h2><a href="/">Dashboard</a><a href="/models">Models</a><a href="/agents">Agents</a><a href="/logs" class="active">Logs</a><a href="/settings">Settings</a></nav>
+<main><h1>Logs</h1><div class="tabs"><div class="tab active" onclick="loadLog('server',this)">server.log</div><div class="tab" onclick="loadLog('litellm',this)">litellm.log</div><div class="tab" onclick="loadLog('requests',this)">requests</div></div><div class="log-container" id="log-output">Loading...</div></main>
+<script>
+async function loadLog(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const r=await fetch('/api/logs/'+name+'?lines=100');const d=await r.json();
+  document.getElementById('log-output').innerHTML=(d.lines||['No log data']).map(l=>`<div class="log-line">${l.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`).join('')||'No data';
+}
+loadLog('server',document.querySelector('.tab'));
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+# =============================================================================
+# ai-dev-server - Model Registry
+# =============================================================================
+# Format:
+#   models:
+#     <model_name>:
+#       file:     "<path_or_filename>"     # Relative to MODEL_DIR or absolute
+#       context:  <context_size>           # Overrides server.conf CONTEXT
+#       description: "<description>"
+#
+# Notes:
+#   - Model name is a short alias you use to reference this model.
+#   - file can be a filename under MODEL_DIR or an absolute path.
+#   - Lines starting with # are comments and are ignored during parsing.
+# =============================================================================
+
+models:
+  qwen3-coder:
+    file: "Qwen3-Coder-30B-A3B-Instruct.IQ4_XS.gguf"
+    context: 32768
+    description: "Qwen3-Coder 30B A3B IQ4_XS - 编码专用模型"

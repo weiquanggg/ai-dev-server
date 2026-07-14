@@ -1,0 +1,25 @@
+# =============================================================================
+# ai-dev-server - Claude Code Configuration Template
+# =============================================================================
+# This file defines the default parameters for generating Claude Code
+# configuration files via claude-config.sh.
+#
+# The generated files are NOT written directly to user projects.
+# They are output to /opt/ai-dev-server/mcp/ for the user to copy.
+# =============================================================================
+
+claude_code:
+  # API backend: our LiteLLM gateway
+  api_key: "sk-local-ai-server"
+  base_url: "http://192.168.2.166:4000/v1"
+  model: "claude-sonnet"
+
+  # MCP servers to include
+  mcp_servers:
+    - filesystem
+    - git
+    - sqlite
+    - fetch
+
+  # Output directory for generated configs
+  output_dir: "/opt/ai-dev-server/mcp"

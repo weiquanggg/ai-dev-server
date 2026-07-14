@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>Settings - ai-dev-server</title>
+<style>:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#e2e8f0;--dim:#94a3b8;--accent:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:200px;background:var(--panel);border-right:1px solid var(--border);padding:1rem;position:fixed;top:0;left:0;bottom:0}
+nav h2{color:var(--accent);margin-bottom:1rem}nav a{color:var(--dim);text-decoration:none;display:block;padding:.5rem;border-radius:6px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--border);color:var(--text)}
+main{margin-left:200px;flex:1;padding:1.5rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem}
+.metric-row{display:flex;justify-content:space-between;padding:.25rem 0;font-size:.85rem}
+.metric-row span:first-child{color:var(--dim)}
+</style></head><body>
+<nav><h2>⚡ ai-dev-server</h2><a href="/">Dashboard</a><a href="/models">Models</a><a href="/agents">Agents</a><a href="/logs">Logs</a><a href="/settings" class="active">Settings</a></nav>
+<main><h1>Settings</h1>
+<div class="card"><h3>API Endpoints</h3>
+<div class="metric-row"><span>llama-server</span><span>http://192.168.2.166:8080/v1</span></div>
+<div class="metric-row"><span>LiteLLM Gateway</span><span>http://192.168.2.166:4000/v1</span></div>
+<div class="metric-row"><span>Web Control Plane</span><span>http://192.168.2.166:8088</span></div></div>
+<div class="card"><h3>Config Files</h3>
+<div class="metric-row"><span>server.conf</span><span>/opt/ai-dev-server/config/server.conf</span></div>
+<div class="metric-row"><span>models.yaml</span><span>/opt/ai-dev-server/config/models.yaml</span></div>
+<div class="metric-row"><span>agent.yaml</span><span>/opt/ai-dev-server/config/agent.yaml</span></div>
+<div class="metric-row"><span>mcp-permission.yaml</span><span>/opt/ai-dev-server/config/mcp-permission.yaml</span></div>
+<div class="metric-row"><span>litellm.yaml</span><span>/opt/ai-dev-server/config/litellm.yaml</span></div>
+<div class="metric-row"><span>web.yaml</span><span>/opt/ai-dev-server/config/web.yaml</span></div></div>
+</main></body></html>

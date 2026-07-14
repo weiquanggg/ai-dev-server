@@ -1,0 +1,35 @@
+# =============================================================================
+# web.service — ai-dev-server Web Control Plane (systemd)
+# =============================================================================
+
+[Unit]
+Description=ai-dev-server — Web Control Plane (FastAPI)
+After=network-online.target litellm.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=weiquan
+Group=weiquan
+
+Environment=PROJECT_ROOT=/opt/ai-dev-server
+Environment=PATH=/home/weiquan/.local/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+WorkingDirectory=/opt/ai-dev-server
+
+ExecStart=/usr/bin/python3 /opt/ai-dev-server/web/app.py
+ExecStop=/opt/ai-dev-server/scripts/web-stop.sh --force
+
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ai-dev-web
+
+[Install]
+WantedBy=multi-user.target

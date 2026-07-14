@@ -1,0 +1,50 @@
+# =============================================================================
+# ai-dev-server — .gitignore
+# =============================================================================
+
+# Runtime data (PIDs, metrics, logs, audit, statistics)
+runtime/
+
+# Logs
+logs/
+
+# Models (too large — managed separately)
+models/
+
+# Backups (auto-generated)
+backups/
+
+# Generated MCP configs (regenerated on demand)
+mcp/claude-settings.json
+mcp/claude-mcp.json
+mcp/agent-permissions.json
+mcp/agent-roles.json
+mcp/sqlite.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit these
+config/auth.yaml
+config/api-keys.yaml
+config/web.yaml
+
+# Dashboard (empty placeholder dir, not needed)
+dashboard/
+
+# Old AI directory (legacy)
+AI/

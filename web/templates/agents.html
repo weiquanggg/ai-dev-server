@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>Agents - ai-dev-server</title>
+<style>:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#e2e8f0;--dim:#94a3b8;--green:#22c55e;--red:#ef4444;--accent:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:200px;background:var(--panel);border-right:1px solid var(--border);padding:1rem;position:fixed;top:0;left:0;bottom:0}
+nav h2{color:var(--accent);margin-bottom:1rem}nav a{color:var(--dim);text-decoration:none;display:block;padding:.5rem;border-radius:6px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--border);color:var(--text)}
+main{margin-left:200px;flex:1;padding:1.5rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.metric-row{display:flex;justify-content:space-between;padding:.25rem 0;font-size:.85rem}
+.metric-row span:first-child{color:var(--dim)}
+.btn{padding:.4rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-size:.8rem}
+.btn:hover{background:var(--border)}.btn-start{background:var(--green);color:#000;border-color:var(--green)}.btn-stop{background:var(--red);color:#fff;border-color:var(--red)}
+</style></head><body>
+<nav><h2>⚡ ai-dev-server</h2><a href="/">Dashboard</a><a href="/models">Models</a><a href="/agents" class="active">Agents</a><a href="/logs">Logs</a><a href="/settings">Settings</a></nav>
+<main><h1>Agent & Service Control</h1>
+<div class="grid" id="service-cards"></div></main>
+<script>
+async function load(){const r=await fetch('/api/status');const d=await r.json();
+document.getElementById('service-cards').innerHTML=`
+<div class="card"><h3>llama-server</h3><div class="metric-row"><span>Port 8080</span><span class="${d.port_8080?'status-running':'status-error'}" style="color:${d.port_8080?'var(--green)':'var(--red)'}">${d.port_8080?'RUNNING':'STOPPED'}</span></div><br>
+<button class="btn btn-start" onclick="svc('start','llama')">Start</button> <button class="btn btn-stop" onclick="svc('stop','llama')">Stop</button></div>
+<div class="card"><h3>LiteLLM Gateway</h3><div class="metric-row"><span>Port 4000</span><span style="color:${d.port_4000?'var(--green)':'var(--red)'}">${d.port_4000?'RUNNING':'STOPPED'}</span></div><br>
+<button class="btn btn-start" onclick="svc('start','litellm')">Start</button> <button class="btn btn-stop" onclick="svc('stop','litellm')">Stop</button></div>
+<div class="card"><h3>MCP Servers</h3><p style="font-size:.85rem;color:var(--dim)">filesystem, git, sqlite, fetch</p><br>
+<button class="btn btn-start" onclick="svc('start','mcp')">Start All</button> <button class="btn btn-stop" onclick="svc('stop','mcp')">Stop All</button></div>`;}
+async function svc(action,svc){const r=await fetch('/api/service/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:svc})});const d=await r.json();alert(d.ok?(action+' OK'):('Failed: '+(d.error||d.stderr||'unknown')));setTimeout(load,2000);}
+load();
+</script>
+</body></html>

@@ -1,0 +1,102 @@
+# =============================================================================
+# ai-dev-server - Agent Configuration
+# =============================================================================
+# Defines agent roles, model mappings, and default generation parameters.
+# Used by claude-config.sh, create-ai-project.sh, and agent-test.sh.
+# =============================================================================
+
+agent:
+  # Default inference parameters
+  context: 65536
+  temperature: 0.2
+  top_p: 0.95
+  max_tokens: 16384
+
+  # Model mapping
+  models:
+    default: "claude-sonnet"
+    reasoning: "claude-opus"
+    coding: "qwen-coder"
+
+  # ── Agent Roles ────────────────────────────────────────────────────────
+  roles:
+
+    coder:
+      description: "Primary coding agent — writes and refactors code"
+      model: "qwen-coder"
+      temperature: 0.1
+      system_prompt: |
+        You are a senior software engineer. Your job is to write correct,
+        clean, and efficient code. Always include type hints, error handling,
+        and comments for complex logic. Prefer standard library solutions.
+      mcp_tools:
+        - filesystem
+        - git
+        - sqlite
+        - fetch
+      auto_approve:
+        - "filesystem-read"
+        - "git-status"
+        - "sqlite-query"
+        - "fetch-get"
+
+    analyst:
+      description: "Code analysis agent — reviews, debugs, and explains code"
+      model: "claude-opus"
+      temperature: 0.3
+      system_prompt: |
+        You are a senior code analyst. Your job is to deeply understand code,
+        identify bugs, suggest improvements, and explain complex logic clearly.
+        Always provide evidence (line numbers, file paths) for your findings.
+        Think step by step before reaching conclusions.
+      mcp_tools:
+        - filesystem
+        - git
+        - sqlite
+        - fetch
+      auto_approve:
+        - "filesystem-read"
+        - "git-status"
+        - "git-log"
+        - "sqlite-query"
+        - "fetch-get"
+
+    reviewer:
+      description: "Code review agent — checks quality, security, and standards"
+      model: "claude-sonnet"
+      temperature: 0.1
+      system_prompt: |
+        You are a strict code reviewer. Your job is to enforce coding standards,
+        check for security vulnerabilities, verify test coverage, and ensure
+        code follows the project's CLAUDE.md conventions. Be thorough and
+        specific. Categorize findings: correctness, security, performance,
+        maintainability, style.
+      mcp_tools:
+        - filesystem
+        - git
+        - fetch
+      auto_approve:
+        - "filesystem-read"
+        - "git-status"
+        - "git-diff"
+        - "git-log"
+        - "fetch-get"
+
+  # ── MCP Tool Permissions ───────────────────────────────────────────────
+  mcp:
+    auto_approve:
+      - "filesystem-read"
+      - "git-status"
+      - "git-diff"
+      - "git-log"
+      - "sqlite-query"
+      - "fetch-get"
+    require_approval:
+      - "filesystem-write"
+      - "filesystem-delete"
+      - "filesystem-move"
+      - "git-push"
+      - "git-amend"
+      - "git-force-push"
+      - "sqlite-write"
+      - "sqlite-delete"

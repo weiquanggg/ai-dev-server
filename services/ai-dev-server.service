@@ -1,0 +1,66 @@
+# =============================================================================
+# ai-dev-server.service - systemd service unit (v1.1)
+# =============================================================================
+# Description:
+#   Manages the ai-dev-server llama.cpp API service with enterprise-grade
+#   restart policy and resource limits.
+#
+# Installation:
+#   sudo cp /opt/ai-dev-server/services/ai-dev-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable ai-dev-server
+#   sudo systemctl start ai-dev-server
+#
+# Note: Not enabled by default. Enable manually when ready.
+# =============================================================================
+
+[Unit]
+Description=ai-dev-server - Local LLM API Server (llama.cpp)
+Documentation=https://github.com/ggerganov/llama.cpp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=weiquan
+Group=weiquan
+
+# Environment
+Environment=PROJECT_ROOT=/opt/ai-dev-server
+Environment=PATH=/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Working directory
+WorkingDirectory=/opt/ai-dev-server
+
+# Start the server (foreground mode for systemd)
+# Reads config values from environment via the start.sh wrapper
+ExecStart=/opt/ai-dev-server/scripts/start.sh
+
+# Stop gracefully via stop.sh (SIGTERM), then force (SIGKILL after timeout)
+ExecStop=/opt/ai-dev-server/scripts/stop.sh --force
+
+# ── Enterprise restart policy ──
+Restart=always
+RestartSec=5
+
+# ── Resource limits ──
+LimitNOFILE=65535
+LimitNPROC=4096
+
+# ── Timeouts ──
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+# ── Logging ──
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ai-dev-server
+
+# ── Sandbox hardening (optional, uncomment when ready) ──
+# NoNewPrivileges=yes
+# ProtectSystem=strict
+# ProtectHome=read-only
+# ReadWritePaths=/opt/ai-dev-server/logs /opt/ai-dev-server/runtime
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>Models - ai-dev-server</title>
+<style>:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#e2e8f0;--dim:#94a3b8;--green:#22c55e;--accent:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:200px;background:var(--panel);border-right:1px solid var(--border);padding:1rem;position:fixed;top:0;left:0;bottom:0}
+nav h2{color:var(--accent);margin-bottom:1rem}nav a{color:var(--dim);text-decoration:none;display:block;padding:.5rem;border-radius:6px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--border);color:var(--text)}
+main{margin-left:200px;flex:1;padding:1.5rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid var(--border)}th{color:var(--dim)}
+.btn{padding:.4rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--accent);color:#fff;cursor:pointer;font-size:.8rem}
+.current-tag{background:var(--green);color:#000;padding:2px 6px;border-radius:4px;font-size:.7rem;font-weight:700;margin-left:6px}
+</style></head><body>
+<nav><h2>⚡ ai-dev-server</h2><a href="/">Dashboard</a><a href="/models" class="active">Models</a><a href="/agents">Agents</a><a href="/logs">Logs</a><a href="/settings">Settings</a></nav>
+<main><h1>Models</h1><div class="card"><table><thead><tr><th>Name</th><th>File</th><th>Context</th><th>Description</th><th>Action</th></tr></thead><tbody id="model-table"></tbody></table></div></main>
+<script>
+async function load(){const r=await fetch('/api/models');const d=await r.json();
+document.getElementById('model-table').innerHTML=d.models.map(m=>`<tr><td>${m.name}${m.current?'<span class="current-tag">CURRENT</span>':''}</td><td>${m.file}</td><td>${m.context||'default'}</td><td>${m.description||''}</td><td>${m.current?'Active':\`<button class="btn" onclick="switchModel('\''${m.name}'\'')">Switch</button>\`}</td></tr>`).join('');}
+async function switchModel(n){if(!confirm('Switch to '+n+'?'))return;const r=await fetch('/api/model/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})});const d=await r.json();alert(d.ok?'Switched to '+n:'Failed: '+(d.error||d.stderr));location.reload();}
+load();
+</script>
+</body></html>

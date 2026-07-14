@@ -1,0 +1,55 @@
+# =============================================================================
+# ai-dev-server - MCP Server Registry
+# =============================================================================
+# MCP (Model Context Protocol) servers that can be used by:
+#   Claude Code, Continue, Cursor, and other MCP-compatible clients.
+#
+# Each server has:
+#   enabled:  true/false  - Whether this server is active
+#   command:  string      - The command to launch the server (or "builtin")
+#   args:     list        - Command arguments
+#
+# To add a new MCP server, add it under "servers:" and install it with:
+#   /opt/ai-dev-server/scripts/mcp-install.sh <server_name>
+# =============================================================================
+
+servers:
+  filesystem:
+    enabled: true
+    description: "Filesystem access - read/write files on the server"
+    command: "npx"
+    args:
+      - "-y"
+      - "@anthropic-ai/mcp-server-filesystem"
+      - "/home/weiquan"
+
+  git:
+    enabled: true
+    description: "Git repository operations"
+    command: "uvx"
+    args:
+      - "mcp-server-git"
+
+  sqlite:
+    enabled: true
+    description: "SQLite database query and exploration"
+    command: "uvx"
+    args:
+      - "mcp-server-sqlite"
+      - "--db-path"
+      - "/opt/ai-dev-server/mcp/sqlite.db"
+
+  fetch:
+    enabled: true
+    description: "HTTP fetch capability - retrieve web content"
+    command: "uvx"
+    args:
+      - "mcp-server-fetch"
+
+  playwright:
+    enabled: false
+    description: "Browser automation (requires Playwright browsers installed)"
+    command: "npx"
+    args:
+      - "-y"
+      - "@anthropic-ai/mcp-server-playwright"

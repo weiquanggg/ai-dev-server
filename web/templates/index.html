@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ai-dev-server Control Plane</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#e2e8f0;--dim:#94a3b8;--green:#22c55e;--yellow:#eab308;--red:#ef4444;--blue:#3b82f6;--accent:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;min-height:100vh}
+nav{width:200px;background:var(--panel);border-right:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;gap:.5rem;position:fixed;top:0;left:0;bottom:0}
+nav h2{color:var(--accent);font-size:1rem;margin-bottom:1rem}
+nav a{color:var(--dim);text-decoration:none;padding:.5rem;border-radius:6px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--border);color:var(--text)}
+main{margin-left:200px;flex:1;padding:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.card h3{font-size:.85rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em}
+.card .value{font-size:1.5rem;font-weight:700}
+.metric-row{display:flex;justify-content:space-between;padding:.25rem 0;font-size:.85rem}
+.metric-row span:first-child{color:var(--dim)}
+.status-running{color:var(--green)}
+.status-stopped{color:var(--yellow)}
+.status-error{color:var(--red)}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;margin-top:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+table{width:100%;border-collapse:collapse;margin-top:.5rem}
+th,td{padding:.5rem;text-align:left;border-bottom:1px solid var(--border);font-size:.85rem}
+th{color:var(--dim);font-weight:600}
+.btn{padding:.4rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-size:.8rem}
+.btn:hover{background:var(--border)}.btn-primary{background:var(--accent);border-color:var(--accent)}
+.log-line{font-family:monospace;font-size:.75rem;padding:.15rem 0;border-bottom:1px solid var(--border);word-break:break-all}
+</style></head>
+<body>
+<nav>
+  <h2>⚡ ai-dev-server</h2>
+  <a href="/" class="active" onclick="document.querySelectorAll('a').forEach(a=>a.classList.remove('active'));this.classList.add('active')">Dashboard</a>
+  <a href="/models" onclick="document.querySelectorAll('a').forEach(a=>a.classList.remove('active'));this.classList.add('active')">Models</a>
+  <a href="/agents" onclick="document.querySelectorAll('a').forEach(a=>a.classList.remove('active'));this.classList.add('active')">Agents</a>
+  <a href="/logs" onclick="document.querySelectorAll('a').forEach(a=>a.classList.remove('active'));this.classList.add('active')">Logs</a>
+  <a href="/settings" onclick="document.querySelectorAll('a').forEach(a=>a.classList.remove('active'));this.classList.add('active')">Settings</a>
+</nav>
+<main id="content">
+  <h1 style="margin-bottom:1rem">Dashboard</h1>
+  <div class="grid" id="metrics"></div>
+</main>
+<script>
+const API = '';
+let ws;
+async function loadStatus() {
+  const r = await fetch('/api/status'); const d = await r.json();
+  document.getElementById('metrics').innerHTML = `
+    <div class="card"><h3>Server</h3><div class="value ${d.server?.status==='running'?'status-running':'status-stopped'}">${d.server?.status?.toUpperCase()||'N/A'}</div><div class="metric-row"><span>PID</span><span>${d.server?.pid||'N/A'}</span></div><div class="metric-row"><span>Uptime</span><span>${d.server?.uptime||'N/A'}</span></div></div>
+    <div class="card"><h3>GPU</h3><div class="value">${d.gpu?.name||'N/A'}</div><div class="metric-row"><span>VRAM</span><span>${d.gpu?.vram_used_mb||0} / ${d.gpu?.vram_total_mb||0} MB</span></div><div class="progress-bar"><div class="progress-fill" style="width:${d.gpu?.vram_total_mb?Math.round(d.gpu.vram_used_mb/d.gpu.vram_total_mb*100):0}%"></div></div><div class="metric-row"><span>Util</span><span>${d.gpu?.util_pct||0}% | ${d.gpu?.temp_c||0}°C | ${d.gpu?.power_w||0}W</span></div></div>
+    <div class="card"><h3>Model</h3><div class="value" style="font-size:1rem">${d.current_model||'N/A'}</div><div class="metric-row"><span>Registered</span><span>${d.models?.length||0} models</span></div></div>
+    <div class="card"><h3>Services</h3><div class="metric-row"><span>llama-server :8080</span><span class="${d.port_8080?'status-running':'status-stopped'}">${d.port_8080?'RUNNING':'STOPPED'}</span></div><div class="metric-row"><span>LiteLLM :4000</span><span class="${d.port_4000?'status-running':'status-stopped'}">${d.port_4000?'RUNNING':'STOPPED'}</span></div><div class="metric-row"><span>Web CP :8088</span><span class="status-running">RUNNING</span></div></div>
+  `;
+}
+loadStatus(); setInterval(loadStatus, 5000);
+</script>
+</body>
+</html>
